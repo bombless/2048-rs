@@ -1,7 +1,7 @@
 extern crate rand;
 
-use algorithm;
-use rand::{thread_rng, Rng};
+use crate::algorithm;
+use rand::{rng as thread_rng, seq::SliceRandom};
 use termion::event::Key;
 
 enum Direction {
@@ -33,7 +33,7 @@ impl Game {
         let mut data = [0; 16];
         data[0] = 1;
         data[1] = 1;
-        rng.shuffle(&mut data);
+        data.shuffle(&mut rng);
         Game {
             status: GameStatus::Ongoing,
             already_won: false,
@@ -66,7 +66,8 @@ impl Game {
         let mut mutated = false;
         let mut score = 0;
         let mut won = false;
-        self.data
+        let _ = self
+            .data
             .chunks_mut(4)
             .map(|row| {
                 let (new_row, new_score) = match dir {
@@ -110,13 +111,14 @@ impl Game {
             1
         };
 
-        let zeroes_index = self.data
+        let zeroes_index = self
+            .data
             .iter()
             .enumerate()
             .filter(|&(_, x)| *x == 0)
             .map(|(i, _)| i)
             .collect::<Vec<_>>();
-        self.data[zeroes_index[rand::random::<usize>() % zeroes_index.len()]] = value;
+        self.data[zeroes_index[rand::random::<u32>() as usize % zeroes_index.len()]] = value;
     }
 
     pub fn right(&mut self) -> bool {
@@ -138,7 +140,7 @@ impl Game {
             Key::Left => self.left(),
             Key::Right => self.right(),
             Key::Down => self.down(),
-            _ => false
+            _ => false,
         }
     }
 }

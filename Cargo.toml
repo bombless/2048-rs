@@ -6,15 +6,16 @@ keywords=["2048", "cli", "game"]
 version = "0.5.1"
 authors = ["Pierre Chevalier <pierrechevalier83@gmail.com>"]
 license = "MIT"
+edition = "2024"
 
 [dependencies]
 matrix_display = "0.3"
-num = "0.1"
-rand = "0.3"
 termion = "1.2"
-rustc-serialize = "=0.3.20"
 
 clippy = { version = "*", optional = true }
+rustc-serialize = "0.3.25"
+rand = "0.9.2"
+num = "0.4.3"
 
 [features]
 default = []

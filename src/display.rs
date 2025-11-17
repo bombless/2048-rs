@@ -1,21 +1,25 @@
-use termion;
-use board;
-use game;
-use std::io::Write;
+use crate::board;
+use crate::game;
 use game::GameStatus;
+use std::io::Write;
+use termion;
 
 fn header<W>(out: &mut W, score: i32)
-    where W: Write
+where
+    W: Write,
 {
-    write!(out,
-           "2048-rs [pierrec.tech]{num:>pad$}\r\n",
-           num = score,
-           pad = 11)
-            .unwrap();
+    write!(
+        out,
+        "2048-rs [pierrec.tech]{num:>pad$}\r\n",
+        num = score,
+        pad = 11
+    )
+    .unwrap();
 }
 
 fn footer<W>(out: &mut W, status: &GameStatus)
-    where W: Write
+where
+    W: Write,
 {
     let text = match *status {
         GameStatus::Ongoing => "    [ ← ↑ → ↓ ], q for quit\r\n",
@@ -27,18 +31,22 @@ fn footer<W>(out: &mut W, status: &GameStatus)
 }
 
 fn clear<W>(out: &mut W)
-    where W: Write
+where
+    W: Write,
 {
-    write!(out,
-           "{}{}{}",
-           termion::clear::All,
-           termion::cursor::Hide,
-           termion::cursor::Goto(1, 1))
-            .unwrap();
+    write!(
+        out,
+        "{}{}{}",
+        termion::clear::All,
+        termion::cursor::Hide,
+        termion::cursor::Goto(1, 1)
+    )
+    .unwrap();
 }
 
 pub fn display_game<W>(out: &mut W, board: &board::Board, game: &game::Game)
-    where W: Write
+where
+    W: Write,
 {
     clear(out);
     header(out, game.score());

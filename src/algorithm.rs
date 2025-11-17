@@ -2,8 +2,8 @@ extern crate num;
 
 #[cfg(test)]
 mod slide_test {
-    use super::slide_right;
     use super::slide_left;
+    use super::slide_right;
     #[test]
     fn test_slide_right_with_one_element() {
         assert_eq!((vec![0, 0, 0, 1], 0), slide_right(&[0, 1, 0, 0]));
@@ -77,9 +77,10 @@ fn merge_backward(slice: &mut [i32]) -> i32 {
 }
 
 fn stable_partition<T, I, F>(slice: I, pred: F) -> Vec<T>
-    where T: Copy,
-          I: IntoIterator<Item = T>,
-          for<'r> F: Fn(&'r T) -> bool
+where
+    T: Copy,
+    I: IntoIterator<Item = T>,
+    for<'r> F: Fn(&'r T) -> bool,
 {
     let (mut left, right): (Vec<T>, Vec<T>) = slice.into_iter().partition(pred);
     left.extend(right.iter());
@@ -98,17 +99,9 @@ pub fn slide_right(data: &[i32]) -> (Vec<i32>, i32) {
 }
 
 pub fn slide_left(data: &[i32]) -> (Vec<i32>, i32) {
-    let ret = data.clone()
-        .iter()
-        .rev()
-        .cloned()
-        .collect::<Vec<_>>();
+    let ret = data.iter().rev().cloned().collect::<Vec<_>>();
     let (data, score) = slide_right(&ret);
-    (data.iter()
-         .cloned()
-         .rev()
-         .collect::<Vec<_>>(),
-     score)
+    (data.iter().cloned().rev().collect::<Vec<_>>(), score)
 }
 
 pub fn transpose(data: &mut [i32; 16]) {

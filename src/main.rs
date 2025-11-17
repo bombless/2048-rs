@@ -8,7 +8,7 @@ mod board;
 mod display;
 mod game;
 
-use termion::event::{Key, Event};
+use termion::event::{Event, Key};
 use termion::input::TermRead;
 use termion::raw::IntoRawMode;
 
@@ -19,7 +19,9 @@ use game::GameStatus;
 
 fn main() {
     let mut stdin = termion::async_stdin().events();
-    let mut stdout = stdout().into_raw_mode().unwrap();
+    let stdout = stdout();
+    let _stdout_lock = stdout.lock();
+    let mut stdout = stdout.into_raw_mode().unwrap();
 
     let board = board::Board::new();
     let mut game = game::Game::new();
@@ -31,26 +33,20 @@ fn main() {
         if let Some(evt) = stdin.next() {
             let mut changed = false;
             match evt.unwrap() {
-                Event::Key(Key::Char('q')) => {
-                    match game.status() {
-                        GameStatus::Interrupted | GameStatus::Won | GameStatus::Lost => break,
-                        _ => {
-                            game.interrupt();
-                        }
+                Event::Key(Key::Char('q')) => match game.status() {
+                    GameStatus::Interrupted | GameStatus::Won | GameStatus::Lost => break,
+                    _ => {
+                        game.interrupt();
                     }
-                }
-                Event::Key(Key::Char('y')) => {
-                    match game.status() {
-                        GameStatus::Interrupted | GameStatus::Won => break,
-                        _ => (),
-                    }
-                }
-                Event::Key(Key::Char('n')) => {
-                    match game.status() {
-                        GameStatus::Interrupted | GameStatus::Won => game.go_on(),
-                        _ => (),
-                    }
-                }
+                },
+                Event::Key(Key::Char('y')) => match game.status() {
+                    GameStatus::Interrupted | GameStatus::Won => break,
+                    _ => (),
+                },
+                Event::Key(Key::Char('n')) => match game.status() {
+                    GameStatus::Interrupted | GameStatus::Won => game.go_on(),
+                    _ => (),
+                },
                 Event::Key(key) => {
                     if let GameStatus::Ongoing = game.status() {
                         changed = game.movement(key)
@@ -68,9 +64,11 @@ fn main() {
         if game.status() == game::GameStatus::Won {
             display::display_game(&mut stdout, &board, &game);
             thread::sleep(std::time::Duration::from_millis(150));
-		} else {  
+        } else {
             thread::sleep(std::time::Duration::from_millis(50));
         }
-		stdout.flush().unwrap();
     }
+
+    print!("{}", termion::cursor::Show);
+    stdout.flush().unwrap();
 }
